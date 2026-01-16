@@ -1,0 +1,114 @@
+package com.zeni.app.presentation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.zeni.app.presentation.detail.DetailScreen
+import com.zeni.app.presentation.home.HomeScreen
+import com.zeni.app.presentation.player.PlayerScreen
+import com.zeni.app.presentation.search.SearchScreen
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+
+@Composable
+fun MainScreen() {
+    val navController = rememberNavController()
+
+    val items = listOf("Home", "Search")
+    val icons = listOf(Icons.Default.Home, Icons.Default.Search)
+
+    Scaffold(
+        bottomBar = {
+            val navBackStackEntry by navController.currentBackStackEntryAsState()
+            val currentDestination = navBackStackEntry?.destination
+            // Hide bottom bar on Player and Detail
+            val showBottomBar = currentDestination?.route in listOf("Home", "Search")
+
+            if (showBottomBar) {
+                NavigationBar {
+                    items.forEachIndexed { index, screen ->
+                        NavigationBarItem(
+                            icon = { Icon(icons[index], contentDescription = screen) },
+                            label = { Text(screen) },
+                            selected = currentDestination?.hierarchy?.any { it.route == screen } == true,
+                            onClick = {
+                                navController.navigate(screen) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = "Home",
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable("Home") {
+                HomeScreen(
+                    onAnimeClick = { id -> navController.navigate("Detail/$id") }
+                )
+            }
+            composable("Search") {
+                SearchScreen(
+                    onAnimeClick = { id -> navController.navigate("Detail/$id") }
+                )
+            }
+            composable(
+                "Detail/{animeId}",
+                arguments = listOf(navArgument("animeId") { type = NavType.IntType })
+            ) { backStackEntry ->
+                val animeId = backStackEntry.arguments?.getInt("animeId") ?: 0
+                DetailScreen(
+                    onPlayEpisode = { url, episodeId ->
+                        val encodedUrl = URLEncoder.encode(url, StandardCharsets.UTF_8.toString())
+                        val encodedEpisodeId = URLEncoder.encode(episodeId, StandardCharsets.UTF_8.toString())
+                        navController.navigate("Player/$animeId/$encodedEpisodeId/$encodedUrl")
+                    }
+                )
+            }
+            composable(
+                "Player/{animeId}/{episodeId}/{url}",
+                arguments = listOf(
+                    navArgument("animeId") { type = NavType.IntType },
+                    navArgument("episodeId") { type = NavType.StringType },
+                    navArgument("url") { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val animeId = backStackEntry.arguments?.getInt("animeId") ?: 0
+                val episodeId = backStackEntry.arguments?.getString("episodeId") ?: ""
+                val url = backStackEntry.arguments?.getString("url") ?: ""
+
+                PlayerScreen(
+                    animeId = animeId,
+                    episodeId = episodeId,
+                    streamUrl = url
+                )
+            }
+        }
+    }
+}
