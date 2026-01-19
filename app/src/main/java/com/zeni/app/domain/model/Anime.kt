@@ -8,5 +8,7 @@ data class Anime(
     val description: String,
     val rating: Int?, // 0-100
     val episodes: Int?,
-    val status: String
+    val status: String,
+    val format: String?,
+    val nextAiringEpisode: Int?
 )

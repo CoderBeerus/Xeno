@@ -14,14 +14,27 @@ class MetadataRepositoryImpl @Inject constructor(
 
     override suspend fun getTrendingAnime(): List<Anime> {
         val request = GraphQLRequest(query = AniListQueries.TRENDING)
-        val response = api.getAnime(request)
-        return response.data?.Page?.media?.map { it.toAnime() } ?: emptyList()
+        return fetchList(request)
     }
 
     override suspend fun getRecentlyUpdatedAnime(): List<Anime> {
         val request = GraphQLRequest(query = AniListQueries.RECENT)
-        val response = api.getAnime(request)
-        return response.data?.Page?.media?.map { it.toAnime() } ?: emptyList()
+        return fetchList(request)
+    }
+
+    override suspend fun getPopularAnime(): List<Anime> {
+        val request = GraphQLRequest(query = AniListQueries.POPULAR)
+        return fetchList(request)
+    }
+
+    override suspend fun getTopMovies(): List<Anime> {
+        val request = GraphQLRequest(query = AniListQueries.TOP_MOVIES)
+        return fetchList(request)
+    }
+
+    override suspend fun getFavoriteAnime(): List<Anime> {
+        val request = GraphQLRequest(query = AniListQueries.FAVORITES)
+        return fetchList(request)
     }
 
     override suspend fun searchAnime(query: String): List<Anime> {
@@ -29,8 +42,7 @@ class MetadataRepositoryImpl @Inject constructor(
             query = AniListQueries.SEARCH,
             variables = mapOf("search" to query)
         )
-        val response = api.getAnime(request)
-        return response.data?.Page?.media?.map { it.toAnime() } ?: emptyList()
+        return fetchList(request)
     }
 
     override suspend fun getAnimeDetails(id: Int): Anime? {
@@ -42,6 +54,16 @@ class MetadataRepositoryImpl @Inject constructor(
         return response.data?.Media?.toAnime()
     }
 
+    private suspend fun fetchList(request: GraphQLRequest): List<Anime> {
+        try {
+            val response = api.getAnime(request)
+            return response.data?.Page?.media?.map { it.toAnime() } ?: emptyList()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return emptyList()
+        }
+    }
+
     private fun AniListMedia.toAnime(): Anime {
         return Anime(
             id = this.id,
@@ -51,7 +73,9 @@ class MetadataRepositoryImpl @Inject constructor(
             description = this.description ?: "",
             rating = this.averageScore,
             episodes = this.episodes,
-            status = this.status ?: "UNKNOWN"
+            status = this.status ?: "UNKNOWN",
+            format = this.format,
+            nextAiringEpisode = this.nextAiringEpisode?.episode
         )
     }
 }

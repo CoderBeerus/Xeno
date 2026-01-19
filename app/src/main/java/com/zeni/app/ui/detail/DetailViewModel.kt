@@ -1,4 +1,4 @@
-package com.zeni.app.presentation.detail
+package com.zeni.app.ui.detail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel

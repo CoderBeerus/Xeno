@@ -1,7 +1,9 @@
-package com.zeni.app.presentation
+package com.zeni.app.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -20,10 +22,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.zeni.app.presentation.detail.DetailScreen
-import com.zeni.app.presentation.home.HomeScreen
-import com.zeni.app.presentation.player.PlayerScreen
-import com.zeni.app.presentation.search.SearchScreen
+import com.zeni.app.ui.detail.DetailScreen
+import com.zeni.app.ui.downloads.DownloadsScreen
+import com.zeni.app.ui.home.HomeScreen
+import com.zeni.app.ui.mylist.MyListScreen
+import com.zeni.app.ui.player.PlayerScreen
+import com.zeni.app.ui.search.SearchScreen
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -31,15 +35,15 @@ import java.nio.charset.StandardCharsets
 fun MainScreen() {
     val navController = rememberNavController()
 
-    val items = listOf("Home", "Search")
-    val icons = listOf(Icons.Default.Home, Icons.Default.Search)
+    val items = listOf("Home", "My List", "Downloads")
+    val icons = listOf(Icons.Default.Home, Icons.Default.Favorite, Icons.Default.Download)
 
     Scaffold(
         bottomBar = {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentDestination = navBackStackEntry?.destination
             // Hide bottom bar on Player and Detail
-            val showBottomBar = currentDestination?.route in listOf("Home", "Search")
+            val showBottomBar = currentDestination?.route in items
 
             if (showBottomBar) {
                 NavigationBar {
@@ -73,6 +77,22 @@ fun MainScreen() {
                     onAnimeClick = { id -> navController.navigate("Detail/$id") }
                 )
             }
+            composable("My List") {
+                MyListScreen(
+                    onAnimeClick = { id -> navController.navigate("Detail/$id") }
+                )
+            }
+            composable("Downloads") {
+                DownloadsScreen(
+                    onPlayClick = { url ->
+                        val encodedUrl = URLEncoder.encode(url, StandardCharsets.UTF_8.toString())
+                        // Assuming animeId 0 and empty episodeId for offline playback for now,
+                        // or we might need to store that metadata in the download request to pass it here.
+                        navController.navigate("Player/0/offline/$encodedUrl")
+                    }
+                )
+            }
+            // Keeping Search route just in case, though it's now embedded in Home
             composable("Search") {
                 SearchScreen(
                     onAnimeClick = { id -> navController.navigate("Detail/$id") }
@@ -106,7 +126,8 @@ fun MainScreen() {
                 PlayerScreen(
                     animeId = animeId,
                     episodeId = episodeId,
-                    streamUrl = url
+                    streamUrl = url,
+                    onBack = { navController.popBackStack() }
                 )
             }
         }

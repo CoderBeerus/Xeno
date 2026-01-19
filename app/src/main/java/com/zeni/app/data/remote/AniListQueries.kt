@@ -20,6 +20,7 @@ object AniListQueries {
               episodes
               status
               bannerImage
+              format
             }
           }
         }
@@ -44,6 +45,82 @@ object AniListQueries {
               episodes
               status
               bannerImage
+              format
+            }
+          }
+        }
+    """
+
+    const val POPULAR = """
+        query {
+          Page(page: 1, perPage: 20) {
+            media(sort: POPULARITY_DESC, type: ANIME) {
+              id
+              title {
+                romaji
+                english
+                native
+              }
+              coverImage {
+                extraLarge
+                large
+              }
+              description
+              averageScore
+              episodes
+              status
+              bannerImage
+              format
+            }
+          }
+        }
+    """
+
+    const val TOP_MOVIES = """
+        query {
+          Page(page: 1, perPage: 20) {
+            media(sort: SCORE_DESC, type: ANIME, format: MOVIE) {
+              id
+              title {
+                romaji
+                english
+                native
+              }
+              coverImage {
+                extraLarge
+                large
+              }
+              description
+              averageScore
+              episodes
+              status
+              bannerImage
+              format
+            }
+          }
+        }
+    """
+
+    const val FAVORITES = """
+        query {
+          Page(page: 1, perPage: 20) {
+            media(sort: FAVOURITES_DESC, type: ANIME) {
+              id
+              title {
+                romaji
+                english
+                native
+              }
+              coverImage {
+                extraLarge
+                large
+              }
+              description
+              averageScore
+              episodes
+              status
+              bannerImage
+              format
             }
           }
         }
@@ -68,6 +145,7 @@ object AniListQueries {
               episodes
               status
               bannerImage
+              format
             }
           }
         }
@@ -91,6 +169,11 @@ object AniListQueries {
             episodes
             status
             bannerImage
+            format
+            nextAiringEpisode {
+               episode
+               airingAt
+            }
           }
         }
     """

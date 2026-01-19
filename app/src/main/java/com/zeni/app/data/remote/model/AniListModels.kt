@@ -21,7 +21,9 @@ data class AniListMedia(
     val averageScore: Int?,
     val episodes: Int?,
     val status: String?,
-    val bannerImage: String?
+    val bannerImage: String?,
+    val format: String?,
+    val nextAiringEpisode: AniListNextAiringEpisode?
 )
 
 data class AniListTitle(
@@ -34,4 +36,9 @@ data class AniListCoverImage(
     val extraLarge: String?,
     val large: String?,
     val medium: String?
+)
+
+data class AniListNextAiringEpisode(
+    val episode: Int,
+    val airingAt: Long
 )

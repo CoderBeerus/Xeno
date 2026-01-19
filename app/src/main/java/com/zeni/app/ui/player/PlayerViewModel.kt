@@ -1,4 +1,4 @@
-package com.zeni.app.presentation.player
+package com.zeni.app.ui.player
 
 import android.app.Application
 import androidx.lifecycle.ViewModel

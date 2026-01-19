@@ -1,4 +1,4 @@
-package com.zeni.app.presentation.components
+package com.zeni.app.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column

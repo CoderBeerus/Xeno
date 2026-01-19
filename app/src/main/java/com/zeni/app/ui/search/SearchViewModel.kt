@@ -1,4 +1,4 @@
-package com.zeni.app.presentation.search
+package com.zeni.app.ui.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

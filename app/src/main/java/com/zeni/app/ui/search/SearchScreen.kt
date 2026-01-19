@@ -1,4 +1,4 @@
-package com.zeni.app.presentation.search
+package com.zeni.app.ui.search
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.zeni.app.presentation.components.AnimeCard
+import com.zeni.app.ui.components.AnimeCard
 
 @Composable
 fun SearchScreen(

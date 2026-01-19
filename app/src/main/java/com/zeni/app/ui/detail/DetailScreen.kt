@@ -1,4 +1,4 @@
-package com.zeni.app.presentation.detail
+package com.zeni.app.ui.detail
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

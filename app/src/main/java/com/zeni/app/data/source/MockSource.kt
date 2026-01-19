@@ -21,7 +21,8 @@ class MockSource @Inject constructor() : AnimeSource {
 
     override suspend fun getEpisodes(animeId: String): List<SourceEpisode> {
         delay(500)
-        return (1..12).map {
+        // Simulate a standard 24-episode season
+        return (1..24).map {
             SourceEpisode("ep-$it", it.toFloat(), "Episode $it", "/episode/$it")
         }
     }
