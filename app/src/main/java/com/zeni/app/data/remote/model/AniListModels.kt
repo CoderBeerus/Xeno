@@ -23,7 +23,8 @@ data class AniListMedia(
     val status: String?,
     val bannerImage: String?,
     val format: String?,
-    val nextAiringEpisode: AniListNextAiringEpisode?
+    val nextAiringEpisode: AniListNextAiringEpisode?,
+    val genres: List<String>?
 )
 
 data class AniListTitle(

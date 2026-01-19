@@ -66,8 +66,13 @@ fun MyListScreen(
                         title = bookmark.title,
                         coverImage = bookmark.coverImage,
                         description = "",
-                        averageScore = 0,
-                        genres = emptyList()
+                        rating = 0,
+                        genres = emptyList(),
+                        episodes = 0,
+                        status = "Unknown",
+                        format = "TV",
+                        nextAiringEpisode = null,
+                        bannerImage = null
                     )
                     AnimeCard(anime = anime, onClick = onAnimeClick)
                 }

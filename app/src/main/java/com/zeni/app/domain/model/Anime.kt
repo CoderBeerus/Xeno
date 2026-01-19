@@ -10,5 +10,6 @@ data class Anime(
     val episodes: Int?,
     val status: String,
     val format: String?,
-    val nextAiringEpisode: Int?
+    val nextAiringEpisode: Int?,
+    val genres: List<String>
 )

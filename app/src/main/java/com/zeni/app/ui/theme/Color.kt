@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 
 val PurpleStart = Color(0xFF7B2CBF)
 val PurpleEnd = Color(0xFFA66AF9)
+val Pink80 = Color(0xFFEFB8C8) // Added missing color
 
 val ZeniPurplePrimary = PurpleStart
 val ZeniBackground = Color(0xFF121212)

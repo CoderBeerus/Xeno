@@ -19,20 +19,15 @@ class HomeViewModel @Inject constructor(
     private val watchHistoryDao: WatchHistoryDao
 ) : ViewModel() {
 
-    private val _trendingState = MutableStateFlow<List<Anime>>(emptyList())
-    val trendingState: StateFlow<List<Anime>> = _trendingState
+    private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
+    val uiState: StateFlow<HomeUiState> = _uiState
 
-    private val _recentState = MutableStateFlow<List<Anime>>(emptyList())
-    val recentState: StateFlow<List<Anime>> = _recentState
-
-    private val _popularState = MutableStateFlow<List<Anime>>(emptyList())
-    val popularState: StateFlow<List<Anime>> = _popularState
-
-    private val _topMoviesState = MutableStateFlow<List<Anime>>(emptyList())
-    val topMoviesState: StateFlow<List<Anime>> = _topMoviesState
-
-    private val _favoritesState = MutableStateFlow<List<Anime>>(emptyList())
-    val favoritesState: StateFlow<List<Anime>> = _favoritesState
+    // Individual state holders for flexibility
+    private var trendingAnime: List<Anime> = emptyList()
+    private var recentAnime: List<Anime> = emptyList()
+    private var popularAnime: List<Anime> = emptyList()
+    private var topMovies: List<Anime> = emptyList()
+    private var favorites: List<Anime> = emptyList()
 
     private val _continueWatchingState = MutableStateFlow<List<WatchHistoryEntity>>(emptyList())
     val continueWatchingState: StateFlow<List<WatchHistoryEntity>> = _continueWatchingState
@@ -50,15 +45,17 @@ class HomeViewModel @Inject constructor(
         observeHistory()
     }
 
-    fun onSearchQueryChange(query: String) {
+    fun updateSearchQuery(query: String) {
         searchQuery.value = query
         if (query.isNotEmpty()) {
             isSearching.value = true
             viewModelScope.launch {
                 try {
-                    searchResults.value = repository.searchAnime(query)
+                    val results = repository.searchAnime(query)
+                    searchResults.value = results
                 } catch (e: Exception) {
                     e.printStackTrace()
+                    searchResults.value = emptyList()
                 }
             }
         } else {
@@ -76,19 +73,28 @@ class HomeViewModel @Inject constructor(
     private fun fetchData() {
         viewModelScope.launch {
             try {
-                val trending = async { repository.getTrendingAnime() }
-                val recent = async { repository.getRecentlyUpdatedAnime() }
-                val popular = async { repository.getPopularAnime() }
-                val movies = async { repository.getTopMovies() }
-                val favorites = async { repository.getFavoriteAnime() }
+                val trendingDeferred = async { repository.getTrendingAnime() }
+                val recentDeferred = async { repository.getRecentlyUpdatedAnime() }
+                val popularDeferred = async { repository.getPopularAnime() }
+                val moviesDeferred = async { repository.getTopMovies() }
+                val favoritesDeferred = async { repository.getFavoriteAnime() }
 
-                _trendingState.value = trending.await()
-                _recentState.value = recent.await()
-                _popularState.value = popular.await()
-                _topMoviesState.value = movies.await()
-                _favoritesState.value = favorites.await()
+                trendingAnime = trendingDeferred.await()
+                recentAnime = recentDeferred.await()
+                popularAnime = popularDeferred.await()
+                topMovies = moviesDeferred.await()
+                favorites = favoritesDeferred.await()
+
+                _uiState.value = HomeUiState.Success(
+                    trendingAnime = trendingAnime,
+                    recentAnime = recentAnime,
+                    popularAnime = popularAnime,
+                    topMovies = topMovies,
+                    favorites = favorites
+                )
             } catch (e: Exception) {
                 e.printStackTrace()
+                _uiState.value = HomeUiState.Error(e.message ?: "Unknown error")
             }
         }
     }

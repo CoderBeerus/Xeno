@@ -75,7 +75,8 @@ class MetadataRepositoryImpl @Inject constructor(
             episodes = this.episodes,
             status = this.status ?: "UNKNOWN",
             format = this.format,
-            nextAiringEpisode = this.nextAiringEpisode?.episode
+            nextAiringEpisode = this.nextAiringEpisode?.episode,
+            genres = this.genres ?: emptyList()
         )
     }
 }

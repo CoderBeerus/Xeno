@@ -56,7 +56,7 @@ class DetailViewModelTest {
     @Test
     fun `loadEpisodes should update episodes state`() = runTest {
         // Arrange
-        val anime = Anime(1, "Test Anime", "url", "desc", 80, listOf("Action"))
+        val anime = Anime(1, "Test Anime", "url", "banner", "desc", 80, 24, "FINISHED", "TV", null, listOf("Action"))
         `when`(metadataRepository.getAnimeDetails(1)).thenReturn(anime)
         `when`(sourceRepository.getActiveSource()).thenReturn(animeSource)
         `when`(animeSource.search("Test Anime")).thenReturn(listOf(com.zeni.app.domain.source.SourceAnime("src1", "Test Anime", "", "")))

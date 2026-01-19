@@ -21,6 +21,7 @@ object AniListQueries {
               status
               bannerImage
               format
+              genres
             }
           }
         }
@@ -46,6 +47,7 @@ object AniListQueries {
               status
               bannerImage
               format
+              genres
             }
           }
         }
@@ -71,6 +73,7 @@ object AniListQueries {
               status
               bannerImage
               format
+              genres
             }
           }
         }
@@ -96,6 +99,7 @@ object AniListQueries {
               status
               bannerImage
               format
+              genres
             }
           }
         }
@@ -121,6 +125,7 @@ object AniListQueries {
               status
               bannerImage
               format
+              genres
             }
           }
         }
@@ -146,6 +151,7 @@ object AniListQueries {
               status
               bannerImage
               format
+              genres
             }
           }
         }
@@ -170,6 +176,7 @@ object AniListQueries {
             status
             bannerImage
             format
+            genres
             nextAiringEpisode {
                episode
                airingAt

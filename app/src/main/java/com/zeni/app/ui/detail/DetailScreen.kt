@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -112,8 +111,8 @@ fun DetailScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Row {
-                            currentAnime.genres.take(3).forEach {
-                                Text(text = "$it ", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+                            currentAnime.genres.take(3).forEach { genre ->
+                                Text(text = "$genre ", color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                         Spacer(modifier = Modifier.height(16.dp))
@@ -172,8 +171,6 @@ fun DetailScreen(
                 )
             }
 
-            // Grouping logic simulation (Just showing all for now as list is small-ish)
-            // Ideally we'd have sticky headers for seasons
             items(episodes) { episode ->
                 EpisodeRow(
                     episode = episode,
