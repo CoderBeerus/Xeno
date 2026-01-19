@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -27,7 +26,7 @@ import com.zeni.app.ui.downloads.DownloadsScreen
 import com.zeni.app.ui.home.HomeScreen
 import com.zeni.app.ui.mylist.MyListScreen
 import com.zeni.app.ui.player.PlayerScreen
-import com.zeni.app.ui.search.SearchScreen
+import com.zeni.app.ui.screens.SeeAllScreen
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -42,7 +41,7 @@ fun MainScreen() {
         bottomBar = {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentDestination = navBackStackEntry?.destination
-            // Hide bottom bar on Player and Detail
+            // Hide bottom bar on Player and Detail and SeeAll
             val showBottomBar = currentDestination?.route in items
 
             if (showBottomBar) {
@@ -74,7 +73,8 @@ fun MainScreen() {
         ) {
             composable("Home") {
                 HomeScreen(
-                    onAnimeClick = { id -> navController.navigate("Detail/$id") }
+                    onAnimeClick = { id -> navController.navigate("Detail/$id") },
+                    onSeeAllClick = { title -> navController.navigate("SeeAll/$title") }
                 )
             }
             composable("My List") {
@@ -86,15 +86,18 @@ fun MainScreen() {
                 DownloadsScreen(
                     onPlayClick = { url ->
                         val encodedUrl = URLEncoder.encode(url, StandardCharsets.UTF_8.toString())
-                        // Assuming animeId 0 and empty episodeId for offline playback for now,
-                        // or we might need to store that metadata in the download request to pass it here.
                         navController.navigate("Player/0/offline/$encodedUrl")
                     }
                 )
             }
-            // Keeping Search route just in case, though it's now embedded in Home
-            composable("Search") {
-                SearchScreen(
+            composable(
+                "SeeAll/{title}",
+                arguments = listOf(navArgument("title") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val title = backStackEntry.arguments?.getString("title") ?: "Anime"
+                SeeAllScreen(
+                    title = title,
+                    onBackClick = { navController.popBackStack() },
                     onAnimeClick = { id -> navController.navigate("Detail/$id") }
                 )
             }
@@ -108,7 +111,8 @@ fun MainScreen() {
                         val encodedUrl = URLEncoder.encode(url, StandardCharsets.UTF_8.toString())
                         val encodedEpisodeId = URLEncoder.encode(episodeId, StandardCharsets.UTF_8.toString())
                         navController.navigate("Player/$animeId/$encodedEpisodeId/$encodedUrl")
-                    }
+                    },
+                    onBackClick = { navController.popBackStack() }
                 )
             }
             composable(

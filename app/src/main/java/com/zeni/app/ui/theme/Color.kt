@@ -1,20 +1,21 @@
 package com.zeni.app.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+val PurpleStart = Color(0xFF7B2CBF)
+val PurpleEnd = Color(0xFFA66AF9)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val ZeniPurplePrimary = PurpleStart
+val ZeniBackground = Color(0xFF121212)
+val ZeniSurface = Color(0xFF1E1E1E)
+val ZeniCardSurface = Color(0xFF2C2C2C)
+val ZeniWhite = Color(0xFFFFFFFF)
+val ZeniGrey = Color(0xFFAAAAAA)
 
-val ZeniPurplePrimary = Color(0xFF6200EE)
-val ZeniPurpleDark = Color(0xFF3700B3)
-val ZeniTeal = Color(0xFF03DAC5)
-val ZeniBackgroundDark = Color(0xFF121212)
-val ZeniSurfaceDark = Color(0xFF1E1E1E)
-
-val ZeniGradientStart = Color(0xFF6200EE)
-val ZeniGradientEnd = Color(0xFF3700B3)
+val ZeniPrimaryGradient = Brush.verticalGradient(
+    colors = listOf(PurpleStart, PurpleEnd)
+)
+val ZeniPrimaryHorizontalGradient = Brush.horizontalGradient(
+    colors = listOf(PurpleStart, PurpleEnd)
+)

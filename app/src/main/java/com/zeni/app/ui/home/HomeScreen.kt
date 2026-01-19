@@ -1,12 +1,9 @@
 package com.zeni.app.ui.home
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,167 +11,160 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.zeni.app.domain.model.Anime
 import com.zeni.app.ui.components.AnimeCard
-import com.zeni.app.ui.components.ContinueWatchingCard
+import com.zeni.app.ui.components.HeroSection
+import com.zeni.app.ui.components.SectionRow
+import com.zeni.app.ui.theme.ZeniBackground
+import com.zeni.app.ui.theme.ZeniCardSurface
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onAnimeClick: (Int) -> Unit,
+    onSeeAllClick: (String) -> Unit, // Navigate to SeeAll
     viewModel: HomeViewModel = hiltViewModel()
 ) {
-    val trending by viewModel.trendingState.collectAsState()
-    val recent by viewModel.recentState.collectAsState()
-    val popular by viewModel.popularState.collectAsState()
-    val movies by viewModel.topMoviesState.collectAsState()
-    val favorites by viewModel.favoritesState.collectAsState()
-
-    val continueWatching by viewModel.continueWatchingState.collectAsState()
-    val animeCache by viewModel.animeCache.collectAsState()
-
-    val searchQuery by viewModel.searchQuery.collectAsState()
-    val searchResults by viewModel.searchResults.collectAsState()
-    val isSearching by viewModel.isSearching.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+    var query by rememberSaveable { mutableStateOf("") }
+    var active by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
-        topBar = {
-            Column(
+        containerColor = ZeniBackground
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            // Search Bar Area
+            SearchBar(
+                query = query,
+                onQueryChange = { query = it; viewModel.updateSearchQuery(it) },
+                onSearch = { active = false },
+                active = active,
+                onActiveChange = { active = it },
+                placeholder = { Text("Search Anime...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color.Gray) },
+                colors = SearchBarDefaults.colors(
+                    containerColor = ZeniCardSurface,
+                    dividerColor = Color.Gray,
+                    inputFieldColors = SearchBarDefaults.inputFieldColors(focusedTextColor = Color.White)
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                SearchBar(
-                    query = searchQuery,
-                    onQueryChange = viewModel::onSearchQueryChange,
-                    onSearch = { /* Handle search action if needed */ },
-                    active = false, // We use a custom results view below
-                    onActiveChange = {},
-                    placeholder = { Text("Search Anime...") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = viewModel::clearSearch) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear")
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = SearchBarDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                ) { }
-            }
-        }
-    ) { innerPadding ->
-
-        if (isSearching) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(16.dp),
-                modifier = Modifier.padding(innerPadding).fillMaxSize()
-            ) {
-                items(searchResults) { anime ->
-                    AnimeCard(anime = anime, onClick = onAnimeClick)
-                }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(bottom = 16.dp)
-            ) {
-                if (continueWatching.isNotEmpty()) {
-                    item {
-                        Text(
-                            text = "Continue Watching",
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                        )
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                // Search Results Logic
+                // If active, show results grid.
+                // Re-using Section for now or simple grid.
+                val searchResults by viewModel.searchResults.collectAsState()
+                LazyColumn {
+                    items(searchResults.size) { i ->
+                        val anime = searchResults[i]
+                        Row(modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onAnimeClick(anime.id) }
+                            .padding(16.dp)
                         ) {
-                            items(continueWatching) { history ->
-                                ContinueWatchingCard(
-                                    history = history,
-                                    anime = animeCache[history.animeId],
-                                    onClick = onAnimeClick
-                                )
-                            }
+                            Text(text = anime.title, color = Color.White)
                         }
-                        Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
-
-                item { HomeSection("Trending Now", trending, onAnimeClick) }
-                item { HomeSection("New Episodes", recent, onAnimeClick) }
-                item { HomeSection("Popular", popular, onAnimeClick) }
-                item { HomeSection("Top Movies", movies, onAnimeClick) }
-                item { HomeSection("All Time Favorites", favorites, onAnimeClick) }
             }
-        }
-    }
-}
 
-@Composable
-fun HomeSection(
-    title: String,
-    list: List<Anime>,
-    onAnimeClick: (Int) -> Unit
-) {
-    if (list.isEmpty()) return
+            // Main Content (Hero + Sections)
+            // Only visible if search is not taking over (active=false)
+            if (!active) {
+                when (val state = uiState) {
+                    is HomeUiState.Loading -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                    is HomeUiState.Success -> {
+                        LazyColumn {
+                            // Hero (Featured - just picking first trending for demo)
+                            if (state.trendingAnime.isNotEmpty()) {
+                                item {
+                                    HeroSection(
+                                        anime = state.trendingAnime.first(),
+                                        onPlayClick = { onAnimeClick(state.trendingAnime.first().id) },
+                                        onMyListClick = { /* TODO Add to list directly */ }
+                                    )
+                                }
+                            }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            TextButton(onClick = { /* Navigate to See All */ }) {
-                Text("See All")
-            }
-        }
+                            // Trending Section
+                            item {
+                                SectionRow(
+                                    title = "Trending Now",
+                                    items = state.trendingAnime,
+                                    onItemClick = onAnimeClick,
+                                    onSeeAllClick = { onSeeAllClick("Trending Now") }
+                                )
+                            }
 
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(list) { anime ->
-                AnimeCard(anime = anime, onClick = onAnimeClick)
+                            // Recent Updates
+                            item {
+                                SectionRow(
+                                    title = "New Episodes",
+                                    items = state.recentAnime,
+                                    onItemClick = onAnimeClick,
+                                    onSeeAllClick = { onSeeAllClick("New Episodes") }
+                                )
+                            }
+
+                            // Popular
+                             item {
+                                SectionRow(
+                                    title = "Most Popular",
+                                    items = state.popularAnime,
+                                    onItemClick = onAnimeClick,
+                                    onSeeAllClick = { onSeeAllClick("Most Popular") }
+                                )
+                            }
+
+                            // Movies
+                             item {
+                                SectionRow(
+                                    title = "Top Movies",
+                                    items = state.topMovies,
+                                    onItemClick = onAnimeClick,
+                                    onSeeAllClick = { onSeeAllClick("Top Movies") }
+                                )
+                            }
+
+                            item { Spacer(modifier = Modifier.height(80.dp)) } // Bottom padding
+                        }
+                    }
+                    is HomeUiState.Error -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(text = state.message, color = Color.Red)
+                        }
+                    }
+                }
             }
         }
     }
